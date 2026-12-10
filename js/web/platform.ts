@@ -37,7 +37,14 @@ export function webPlatform(defaultKernel: URL, gl?: GlModuleSource, vk?: VkPlat
 		absoluteUrl: (src) => new URL(src, location.href).href,
 		devices: webDevices,
 		// A distro URL (relative to the page) as a read-only "http" spec: read lazily with Range requests, no IndexedDB.
-		distroSpec: (src) => ({ kind: "http", url: new URL(src, location.href).href, readOnly: true }),
+		// A build names each image after its SHA-256 (servedName(): NAME-<16 hex digits>.erofs), so its bytes cannot
+		// change at that URL; hold ranges to its size alone, since GitHub Pages gives one file different ETags
+		// (its unpack time) per edge node. A dev server's mutable name keeps the full check.
+		distroSpec: (src) => {
+			const url = new URL(src, location.href);
+			const immutable = /-[0-9a-f]{16}\.(?:erofs|ext4)$/.test(url.pathname);
+			return { kind: "http", url: url.href, readOnly: true, ...(immutable ? { ignoreValidator: true } : {}) };
+		},
 		// net.tailscale: the client is a chunk of its own, imported only then.
 		tailscale: loadTailscale,
 	};

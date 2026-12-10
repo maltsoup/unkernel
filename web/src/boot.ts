@@ -67,6 +67,13 @@ type GpuRendererStats = NonNullable<GlStats["gpu"]>;
 type StageError = Error & { kind?: string; stageId?: string };
 const tag = (e: unknown, kind: string, stageId: string): StageError => Object.assign(e instanceof Error ? e : new Error(String(e)), { kind, stageId });
 
+/**
+ * A distro image a build named after its SHA-256 (servedName(): NAME-<16 hex digits>.erofs) cannot change at that
+ * URL: ranges are held to its size alone (ignoreValidator), since GitHub Pages gives one file different ETags per
+ * edge node. The dev server serves plain names, which keep the full check.
+ */
+const isDevDistro = (url: string): boolean => !/-[0-9a-f]{16}\.(?:erofs|ext4)$/.test(new URL(url, location.href).pathname);
+
 /** The camera's colour space as a load before saw it (`kw.camera-colour`, createCamera's onColorSpace), or null. */
 function cameraColour(): CameraColour | null {
 	try {
@@ -1777,7 +1784,7 @@ export function start(): void {
 		// Inline: opened while the kernel downloads (one Range request and the first 64 KiB).
 		const tDistro = performance.now();
 		const distroOpening = distro && !cfg.worker
-			? openDistroDisk(distro.url, { log: (m) => { console.log(m); ui.hostLog(m); } }).then((d) => ({ d, ms: performance.now() - tDistro }))
+			? openDistroDisk(distro.url, { ignoreValidator: !isDevDistro(distro.url), log: (m) => { console.log(m); ui.hostLog(m); } }).then((d) => ({ d, ms: performance.now() - tDistro }))
 			: null;
 		distroOpening?.catch(() => {}); // awaited below
 		const session = sessionInfo();
