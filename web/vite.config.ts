@@ -156,6 +156,8 @@ function wlandPkgPlugin(dir: string): Plugin {
 }
 
 export default defineConfig({
+	// Where the static build is mounted (KW_BASE=/unkernel/ for malt.pepr.org).
+	base: process.env.KW_BASE || "/",
 	// Every interface, so a phone on the LAN can open http://<this-machine>:8080/.
 	server: {
 		host: true,

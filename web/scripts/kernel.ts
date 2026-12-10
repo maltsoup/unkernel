@@ -96,6 +96,8 @@ import { fileURLToPath } from "node:url";
 import { smpKernelFromBundle, withoutSmpPatch } from "../../js/core/kpatch.ts";
 
 const REPO = "pithings/unkernel";
+/** Where the page is mounted: the build's base (KW_BASE, vite.config.ts). */
+const BASE = (process.env.KW_BASE || "/").replace(/\/?$/, "/");
 const GITHUB_API = (process.env.KW_GITHUB_API || "https://api.github.com").replace(/\/+$/, "");
 const GITHUB = (process.env.KW_GITHUB || "https://github.com").replace(/\/+$/, "");
 const ROOT = fileURLToPath(new URL("../../", import.meta.url));
@@ -538,7 +540,7 @@ let once: Promise<PageSource> | undefined;
  */
 export function pageSource(dev: boolean): Promise<PageSource> {
 	return (once ??= choose().then(withGl).then(withVk).then((s) => {
-		if (!s.remote) for (const d of s.distros) d.url = `/distros/${dev ? path.basename(d.file) : servedName(d)}`;
+		if (!s.remote) for (const d of s.distros) d.url = `${BASE}distros/${dev ? path.basename(d.file) : servedName(d)}`;
 		if (dev) log(`${describe(s)} (${s.why})`);
 		else {
 			const line = "=".repeat(72);

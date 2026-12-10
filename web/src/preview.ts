@@ -63,7 +63,7 @@ let active = 0;
 const waiting: Array<() => void> = [];
 
 /** The preview URL of a guest port on this page's kernel. */
-export const previewUrl = (port: number, path = "/"): string => `/vm/${vmId}/${port}${path}`;
+export const previewUrl = (port: number, path = "/"): string => `${import.meta.env.BASE_URL}vm/${vmId}/${port}${path}`;
 
 /**
  * Serve previews for this kernel handle (boot.ts, once it runs; null once
@@ -171,7 +171,8 @@ async function serve(r: RelayRequest, port: MessagePort) {
  * the referrer.
  */
 export function previewEscape(): string | null {
-	if (location.pathname.startsWith("/vm/")) return null;
+	const prefix = `${import.meta.env.BASE_URL}vm/`;
+	if (location.pathname.startsWith(prefix)) return null;
 	let from = "";
 	try { from = (window.frameElement as HTMLElement | null)?.dataset.kwPreview ?? ""; } catch { /* a cross-origin parent */ }
 	if (!from && document.referrer) {
@@ -180,7 +181,7 @@ export function previewEscape(): string | null {
 			if (u.origin === location.origin) from = u.pathname;
 		} catch { /* not a URL */ }
 	}
-	const m = /^\/vm\/[\w-]+\/\d+(?=\/)/.exec(from);
+	const m = new RegExp(`^${prefix.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}[\\w-]+/\\d+(?=/)`).exec(from);
 	return m ? m[0] + location.pathname + location.search + location.hash : null;
 }
 

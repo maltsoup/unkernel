@@ -2,6 +2,12 @@
 
 **A real Linux kernel, compiled to WebAssembly. It boots to a shell in less than a second.**
 
+> **Malt fork.** This fork serves the web app from a configurable base path
+> (`KW_BASE`, set to `/unkernel/` for its deployment at
+> <https://malt.pepr.org/unkernel/>). Assets, the manifest, the guest preview
+> service worker, and the distro images all follow that base; the app itself
+> is otherwise upstream unkernel.
+
 <p align="center">
   <a href="https://unkernel.dev/"><b>Try it</b></a> ·
   <a href="#-performance">Performance</a> ·
